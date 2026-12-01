@@ -11,8 +11,7 @@ for a single test run.
 From the repository root, with Java 25 and Maven installed:
 
 ```sh
-mvn -f backend/pom.xml -Pfrontend clean package
-java -jar backend/target/app-0.0.1-SNAPSHOT.jar
+./run.sh
 ```
 
 The `frontend` profile installs the locked npm dependencies and packages
