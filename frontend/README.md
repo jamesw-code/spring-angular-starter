@@ -1,23 +1,37 @@
 # Angular frontend
 
-Use a Node.js version [supported by Angular 22](https://angular.dev/reference/versions) and npm.
+Use a Node.js version [supported by Angular 22](https://angular.dev/reference/versions)
+and npm. Spring Boot requires Java 25 and Maven.
 
-From this directory, run `npm ci` to install dependencies, then `npm start`
-to serve the frontend at http://localhost:4200. Run `npm test -- --watch=false`
-for a single test run.
+## Development
 
-For API calls during frontend development, run
-`mvn -f backend/pom.xml spring-boot:run` from the repository root in a second
-terminal. The Angular dev server proxies `/api/**` to Spring Boot on port 8080.
+From the repository root, start Spring Boot with the development profile:
 
-## Package with Spring Boot
+```sh
+mvn -f backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=development
+```
 
-From the repository root, with Java 25 and Maven installed:
+In a second terminal, start Angular:
+
+```sh
+cd frontend
+npm ci
+npm start
+```
+
+Open http://localhost:4200. Angular uses `src/environments/environment.development.ts`
+and proxies `/api/**` to Spring Boot on port 8080. Run `npm test -- --watch=false`
+from `frontend/` for a single test run.
+
+## Production
+
+From the repository root:
 
 ```sh
 ./run.sh
 ```
 
-The `frontend` profile installs the locked npm dependencies and packages
-Angular's production assets in the Spring Boot JAR. Open http://localhost:8080
-to load the app from Spring Boot.
+This builds Angular with `src/environments/environment.ts` and packages it in the
+Spring Boot JAR. Spring Boot defaults to its production profile and serves the
+page and API together at http://localhost:8080. Set `SERVER_PORT` to change the
+production port.

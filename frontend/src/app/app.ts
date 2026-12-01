@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
+import { environment } from '../environments/environment';
 
 @Component({
   imports: [RouterOutlet],
@@ -13,7 +14,7 @@ import { catchError, map, of } from 'rxjs';
 export class App {
   protected readonly title = signal('app');
   protected readonly backendStatus = toSignal(
-    inject(HttpClient).get<{ status: string }>('/api/status').pipe(
+    inject(HttpClient).get<{ status: string }>(`${environment.apiBaseUrl}/status`).pipe(
       map(({ status }) => status),
       catchError(() => of('Unavailable')),
     ),
