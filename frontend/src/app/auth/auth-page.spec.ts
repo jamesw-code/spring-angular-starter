@@ -94,7 +94,6 @@ it('redirects a regular user away from administration', async () => {
   const http = TestBed.inject(HttpTestingController);
   http.expectOne('/api/me').flush({ email: 'member@example.test', roles: ['USER'] });
   await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard'));
-  http.expectOne('/api/me').flush({ email: 'member@example.test', roles: ['USER'] });
   await harness.fixture.whenStable();
   http.expectOne('/api/notes').flush([]);
   await harness.fixture.whenStable();
@@ -114,4 +113,35 @@ it('opens the new-note form from the dashboard', async () => {
   button.click();
   await harness.fixture.whenStable();
   expect(harness.routeNativeElement?.querySelector('#note-title')).not.toBeNull();
+});
+
+it('shows the Angular not-found page for an unknown deep link', async () => {
+  const harness = await RouterTestingHarness.create('/unknown/nested/page?filter=test');
+  expect(harness.routeNativeElement?.textContent).toContain('Page not found');
+});
+
+it('keeps the workspace layout when navigating between child routes', async () => {
+  const harness = await RouterTestingHarness.create('/dashboard');
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/me').flush({ email: 'member@example.test', roles: ['USER'] });
+  await harness.fixture.whenStable();
+  http.expectOne('/api/notes').flush([]);
+  await harness.fixture.whenStable();
+  const sidebar = harness.routeNativeElement?.querySelector('aside');
+
+  await harness.navigateByUrl('/notes?page=2');
+  http.expectOne('/api/notes').flush([]);
+  await harness.fixture.whenStable();
+  expect(harness.routeNativeElement?.querySelector('aside')).toBe(sidebar);
+  expect(harness.routeNativeElement?.querySelector('#note-title')).not.toBeNull();
+});
+
+it('shows the public home page without the workspace sidebar', async () => {
+  const harness = await RouterTestingHarness.create('/');
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/status').flush({ status: 'UP' });
+  await harness.fixture.whenStable();
+  expect(harness.routeNativeElement?.textContent).toContain('Build your next app.');
+  expect(harness.routeNativeElement?.querySelector('aside')).toBeNull();
+  http.expectNone('/api/me');
 });
