@@ -46,5 +46,17 @@ migration.
 Register through `/register` using an email address and a password of 12–72
 characters (at most 72 UTF-8 bytes). Emails are normalized to lowercase and
 enforced unique by the database. Passwords are stored as BCrypt hashes.
-Sign-in uses persisted accounts in every profile. The earlier
-`APP_AUTH_DEV_EMAIL` and `APP_AUTH_DEV_PASSWORD` settings have been retired.
+Sign-in uses persisted accounts in every profile. The optional development admin is described below.
+
+## Roles
+
+Registered accounts and accounts created before the roles migration have the
+`USER` role. The `role` column supports `USER` and `ADMIN`. Registration always
+assigns `USER`. The authenticated `/api/me` response includes roles, and
+`/api/admin/**` requires `ADMIN`.
+
+The development profile provides an in-memory admin with email
+`admin@example.com` and password `change-me-local`. It has both `ADMIN` and
+`USER`. Override its credentials with `APP_AUTH_DEV_EMAIL` and
+`APP_AUTH_DEV_PASSWORD`. This account is excluded whenever production is active.
+Persisted accounts continue to work in development.

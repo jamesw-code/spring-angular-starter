@@ -6,7 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UserService implements UserDetailsService {
+public class UserService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
 
@@ -23,10 +23,9 @@ public class UserService implements UserDetailsService {
         users.saveAndFlush(new AppUser(normalize(email), encoder.encode(password)));
     }
 
-    @Override
     public UserDetails loadUserByUsername(String email) {
         AppUser user = users.findByEmail(normalize(email))
                 .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
-        return User.withUsername(user.email()).password(user.passwordHash()).roles("USER").build();
+        return User.withUsername(user.email()).password(user.passwordHash()).roles(user.role().name()).build();
     }
 }

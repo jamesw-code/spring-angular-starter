@@ -1,6 +1,7 @@
 package starter.app.api;
 
-import java.security.Principal;
+import java.util.List;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,10 +18,14 @@ class SessionController {
     }
 
     @GetMapping("/api/me")
-    CurrentUser me(Principal principal) {
-        return new CurrentUser(principal.getName());
+    CurrentUser me(Authentication principal) {
+        return new CurrentUser(principal.getName(), principal.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> authority.substring(5))
+                .toList());
     }
 
-    record CurrentUser(String email) {
+    record CurrentUser(String email, List<String> roles) {
     }
 }

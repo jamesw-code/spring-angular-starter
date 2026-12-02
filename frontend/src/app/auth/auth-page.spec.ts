@@ -45,7 +45,7 @@ it('signs in and displays the current account', async () => {
   login.flush(null, { status: 204, statusText: 'No Content' });
 
   await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/account'));
-  http.expectOne({ method: 'GET', url: '/api/me' }).flush({ email: 'dev@example.test' });
+  http.expectOne({ method: 'GET', url: '/api/me' }).flush({ email: 'dev@example.test', roles: ['USER'] });
   await harness.fixture.whenStable();
   expect(harness.routeNativeElement?.textContent).toContain('Signed in as dev@example.test');
 });

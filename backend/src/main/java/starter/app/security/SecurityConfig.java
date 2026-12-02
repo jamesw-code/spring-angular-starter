@@ -22,6 +22,7 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/status", "/api/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/login", "/api/register").permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(
@@ -40,6 +41,13 @@ class SecurityConfig {
                         .logoutUrl("/api/logout")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
                 .build();
+    }
+
+    @Bean
+    @org.springframework.context.annotation.Profile("!development | production")
+    org.springframework.security.core.userdetails.UserDetailsService persistentUsers(
+            starter.app.user.UserService users) {
+        return users::loadUserByUsername;
     }
 
     @Bean

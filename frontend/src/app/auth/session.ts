@@ -9,7 +9,7 @@ export class Session {
   private readonly api = environment.apiBaseUrl;
 
   currentUser() {
-    return this.http.get<{ email: string }>(`${this.api}/me`);
+    return this.http.get<{ email: string; roles: ('ADMIN' | 'USER')[] }>(`${this.api}/me`);
   }
 
   signIn(email: string, password: string) {

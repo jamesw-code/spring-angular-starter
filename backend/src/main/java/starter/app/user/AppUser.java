@@ -15,6 +15,14 @@ public class AppUser {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private Role role = Role.USER;
+
+    Role role() {
+        return role;
+    }
+
     protected AppUser() {}
 
     AppUser(String email, String passwordHash) {

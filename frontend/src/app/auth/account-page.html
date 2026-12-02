@@ -2,6 +2,7 @@
   <h1 class="text-3xl font-semibold tracking-tight">Your account</h1>
   @if (user(); as account) {
     <p class="mt-4 break-all text-slate-600">Signed in as {{ account.email }}</p>
+    <p class="mt-2 text-sm text-slate-600">Roles: {{ account.roles.join(', ') }}</p>
     <button type="button" (click)="signOut()" [disabled]="signingOut()"
             class="mt-6 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-60">
       {{ signingOut() ? 'Signing out…' : 'Sign out' }}
