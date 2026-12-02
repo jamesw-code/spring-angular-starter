@@ -5,7 +5,9 @@ and npm. Spring Boot requires Java 25 and Maven.
 
 ## Development
 
-From the repository root, start Spring Boot with the development profile:
+Configure the MySQL connection using the environment variables in
+[the backend guide](../backend/README.md). From the repository root, start
+Spring Boot with the development profile:
 
 ```sh
 mvn -f backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=development
