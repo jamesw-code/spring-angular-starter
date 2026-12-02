@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -11,9 +12,12 @@ interface Note {
 
 @Component({
   selector: 'app-notes',
+  imports: [RouterLink],
   templateUrl: './notes.html',
 })
 export class Notes {
+  readonly preview = input(false);
+  readonly creating = input(false);
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiBaseUrl;
   protected readonly notes = signal<Note[]>([]);

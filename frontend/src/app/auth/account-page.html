@@ -1,22 +1,85 @@
-<section class="mx-auto my-10 rounded-2xl border border-emerald-950/10 bg-white p-6 sm:my-16 sm:p-8">
-  <h1 class="text-3xl font-semibold tracking-tight">Dashboard</h1>
+<div class="min-h-[calc(100dvh-4.5rem)] bg-[#f5f6f3]">
   @if (user(); as account) {
-    <p class="mt-4 break-all text-slate-600">Signed in as {{ account.email }}</p>
-    <p class="mt-2 text-sm text-slate-600">Roles: {{ account.roles.join(', ') }}</p>
-    <div class="mt-8 grid items-start gap-6 lg:grid-cols-2">
-      <app-notes />
-      @if (account.roles.includes('ADMIN')) {
-        <app-admin />
-      }
+    <div class="flex items-center justify-between border-b border-emerald-950/10 bg-white px-5 py-4 lg:hidden">
+      <a routerLink="/" class="font-semibold text-accent">Starter</a>
+      <button #menuButton type="button" (click)="menuOpen.set(!menuOpen())"
+              [attr.aria-expanded]="menuOpen()" aria-controls="workspace-navigation" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+        {{ menuOpen() ? 'Close menu' : 'Menu' }}
+      </button>
     </div>
-    <button type="button" (click)="signOut()" [disabled]="signingOut()"
-            class="mt-6 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-60">
-      {{ signingOut() ? 'Signing out…' : 'Sign out' }}
-    </button>
-  } @else if (!error()) {
-    <p role="status" class="mt-4 text-slate-600">Loading your account…</p>
+    @if (menuOpen()) {
+      <button type="button" aria-label="Close navigation" (click)="menuOpen.set(false)"
+              class="fixed inset-x-0 bottom-0 top-18 z-30 bg-black/40 lg:hidden"></button>
+    }
+    <aside id="workspace-navigation" aria-label="Workspace"
+           (keydown.escape)="menuOpen.set(false); menuButton.focus()"
+           class="fixed bottom-0 top-18 left-0 z-40 flex w-64 flex-col bg-[#103b29] px-4 py-6 text-white transition-transform lg:translate-x-0 lg:visible"
+           [class.invisible]="!menuOpen()" [class.-translate-x-full]="!menuOpen()">
+      <button type="button" (click)="menuOpen.set(false); menuButton.focus()"
+              class="mb-4 self-end rounded px-3 py-2 text-sm lg:hidden">Close menu</button>
+      <a routerLink="/" class="mb-10 flex items-center gap-3 px-3 text-2xl font-semibold tracking-tight">
+        <span class="grid size-9 place-items-center rounded-lg bg-[#d6ebce] text-[#103b29]">S</span> Starter
+      </a>
+      <nav aria-label="Workspace pages" class="space-y-2 text-sm font-medium">
+        <a routerLink="/dashboard" routerLinkActive="bg-white/15" ariaCurrentWhenActive="page"
+           (click)="menuOpen.set(false)" class="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-white/10">
+          <span aria-hidden="true" class="text-xl">⌂</span> Dashboard
+        </a>
+        <a routerLink="/notes" routerLinkActive="bg-white/15" ariaCurrentWhenActive="page"
+           (click)="menuOpen.set(false)" class="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-white/10">
+          <span aria-hidden="true" class="text-xl">▤</span> Notes
+        </a>
+        @if (account.roles.includes('ADMIN')) {
+          <a routerLink="/administration" routerLinkActive="bg-white/15" ariaCurrentWhenActive="page"
+             (click)="menuOpen.set(false)" class="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-white/10">
+            <span aria-hidden="true" class="text-xl">⚙</span> Administration
+          </a>
+        }
+      </nav>
+      <div class="mt-auto border-t border-white/20 pt-5">
+        <div class="flex items-center gap-3 px-3">
+          <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full bg-[#d6ebce] font-semibold text-[#103b29]">
+            {{ account.email.charAt(0).toUpperCase() }}
+          </span>
+          <span class="min-w-0 break-all text-xs">{{ account.email }}</span>
+        </div>
+        <button type="button" (click)="signOut()" [disabled]="signingOut()"
+                class="mt-4 w-full rounded-lg px-4 py-3 text-left text-sm hover:bg-white/10 disabled:opacity-60">
+          {{ signingOut() ? 'Signing out…' : 'Sign out' }}
+        </button>
+      </div>
+    </aside>
+    <main class="px-5 py-8 sm:px-8 lg:ml-64 lg:px-10 lg:py-10">
+      <div class="mx-auto max-w-7xl">
+        <header class="mb-9 flex flex-wrap items-start justify-between gap-5">
+          <div>
+            <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+              {{ view() === 'notes' ? 'Notes' : view() === 'admin' ? 'Administration' : 'Dashboard' }}
+            </h1>
+            <p class="mt-2 text-slate-500">{{ view() === 'dashboard' ? 'Welcome back.' : view() === 'notes' ? 'Your ideas, all in one place.' : 'Manage your workspace.' }}</p>
+          </div>
+          @if (view() === 'dashboard') {
+            <button type="button" (click)="creating.set(!creating())" [attr.aria-expanded]="creating()"
+                    class="rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-accent-dark">
+              {{ creating() ? 'Close form' : '+ New note' }}
+            </button>
+          }
+        </header>
+        <div class="grid items-start gap-6" [class.lg:grid-cols-3]="view() === 'dashboard' && account.roles.includes('ADMIN')">
+          @if (view() !== 'admin') {
+            <app-notes class="min-w-0" [class.lg:col-span-2]="view() === 'dashboard' && account.roles.includes('ADMIN')" [preview]="view() === 'dashboard'" [creating]="creating()" />
+          }
+          @if (account.roles.includes('ADMIN') && view() !== 'notes') {
+            <app-admin class="min-w-0" [preview]="view() === 'dashboard'" />
+          }
+        </div>
+        @if (error()) { <p role="alert" class="mt-5 text-sm text-red-700">{{ error() }}</p> }
+      </div>
+    </main>
+  } @else {
+    <main class="mx-auto max-w-xl px-5 py-12">
+      @if (error()) { <p role="alert" class="text-red-700">{{ error() }}</p> }
+      @else { <p role="status" class="text-slate-600">Loading your workspace…</p> }
+    </main>
   }
-  @if (error()) {
-    <p role="alert" class="mt-4 text-sm text-red-700">{{ error() }}</p>
-  }
-</section>
+</div>

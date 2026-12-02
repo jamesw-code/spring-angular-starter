@@ -49,7 +49,7 @@ it('signs in and displays the current account', async () => {
   await harness.fixture.whenStable();
   http.expectOne('/api/notes').flush([]);
   await harness.fixture.whenStable();
-  expect(harness.routeNativeElement?.textContent).toContain('Signed in as dev@example.test');
+  expect(harness.routeNativeElement?.textContent).toContain('dev@example.test');
 });
 
 it('registers an account and returns to sign-in', async () => {
@@ -87,4 +87,31 @@ it.each([
   }
   await harness.fixture.whenStable();
   expect(harness.routeNativeElement?.textContent?.includes('Administration')).toBe(admin);
+});
+
+it('redirects a regular user away from administration', async () => {
+  const harness = await RouterTestingHarness.create('/administration');
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/me').flush({ email: 'member@example.test', roles: ['USER'] });
+  await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard'));
+  http.expectOne('/api/me').flush({ email: 'member@example.test', roles: ['USER'] });
+  await harness.fixture.whenStable();
+  http.expectOne('/api/notes').flush([]);
+  await harness.fixture.whenStable();
+  expect(harness.routeNativeElement?.textContent).not.toContain('Administration');
+});
+
+it('opens the new-note form from the dashboard', async () => {
+  const harness = await RouterTestingHarness.create('/dashboard');
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/me').flush({ email: 'member@example.test', roles: ['USER'] });
+  await harness.fixture.whenStable();
+  http.expectOne('/api/notes').flush([]);
+  await harness.fixture.whenStable();
+  expect(harness.routeNativeElement?.querySelector('#note-title')).toBeNull();
+  const button = Array.from(harness.routeNativeElement!.querySelectorAll('button'))
+    .find(button => button.textContent?.includes('New note'))!;
+  button.click();
+  await harness.fixture.whenStable();
+  expect(harness.routeNativeElement?.querySelector('#note-title')).not.toBeNull();
 });
