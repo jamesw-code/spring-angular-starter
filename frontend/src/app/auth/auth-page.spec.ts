@@ -49,3 +49,24 @@ it('signs in and displays the current account', async () => {
   await harness.fixture.whenStable();
   expect(harness.routeNativeElement?.textContent).toContain('Signed in as dev@example.test');
 });
+
+it('registers an account and returns to sign-in', async () => {
+  const harness = await RouterTestingHarness.create('/register');
+  const http = TestBed.inject(HttpTestingController);
+  const page = harness.routeNativeElement!;
+  page.querySelector<HTMLInputElement>('#email')!.value = 'new@example.test';
+  page.querySelector<HTMLInputElement>('#password')!.value = 'new-test-password';
+  page.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+
+  http.expectOne('/api/csrf').flush(null, { status: 204, statusText: 'No Content' });
+  const registration = http.expectOne({ method: 'POST', url: '/api/register' });
+  expect(registration.request.body).toEqual({
+    email: 'new@example.test',
+    password: 'new-test-password',
+  });
+  registration.flush(null, { status: 201, statusText: 'Created' });
+
+  await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
+  await harness.fixture.whenStable();
+  expect(harness.routeNativeElement?.textContent).toContain('Account created');
+});

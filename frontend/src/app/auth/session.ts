@@ -19,6 +19,12 @@ export class Session {
     );
   }
 
+  register(email: string, password: string) {
+    return this.http.get<void>(`${this.api}/csrf`).pipe(
+      switchMap(() => this.http.post<void>(`${this.api}/register`, { email: email.trim(), password })),
+    );
+  }
+
   signOut() {
     return this.http.get<void>(`${this.api}/csrf`).pipe(
       switchMap(() => this.http.post<void>(`${this.api}/logout`, null)),

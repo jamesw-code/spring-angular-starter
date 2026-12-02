@@ -1,6 +1,9 @@
 # Backend database configuration
 
-Development and production use MySQL. For a MySQL container, use its published
+Development and production use MySQL. Development defaults to
+`localhost:3306/app` with username `root` and password `root`, and creates the
+`app` database if it is missing. Environment variables override these local
+defaults. Production requires explicit connection settings. For a MySQL container, use its published
 host port in the JDBC URL. Create the database and supply the connection settings
 in the environment of the Spring Boot process:
 
@@ -36,6 +39,12 @@ For an isolated in-memory database, override the URL with
 `development,h2`. This is useful for disposable runs or future integration tests.
 Maven packaging does not start the application or require a running database.
 
-Spring Data JPA is installed. Hibernate validates the schema on startup.
-Phase 2 will add the user schema migrations and persistent account repository.
-The existing development sign-in user is currently held in memory.
+Flyway applies versioned migrations from `src/main/resources/db/migration`.
+Hibernate validates the resulting schema. Both MySQL and H2 use the same user
+migration.
+
+Register through `/register` using an email address and a password of 12–72
+characters (at most 72 UTF-8 bytes). Emails are normalized to lowercase and
+enforced unique by the database. Passwords are stored as BCrypt hashes.
+Sign-in uses persisted accounts in every profile. The earlier
+`APP_AUTH_DEV_EMAIL` and `APP_AUTH_DEV_PASSWORD` settings have been retired.
