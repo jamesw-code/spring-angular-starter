@@ -1,0 +1,19 @@
+<section class="my-10 rounded-3xl border border-emerald-950/10 bg-white px-6 py-14 sm:my-16 sm:px-12 sm:py-20 lg:px-16">
+  <h1 class="max-w-2xl text-4xl font-semibold tracking-tight sm:text-6xl">Build your next app.</h1>
+  <p class="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+    An Angular and Spring Boot starter with one repository and one deployable JAR.
+  </p>
+  <div class="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
+    <a routerLink="/register" class="rounded-lg bg-accent px-5 py-3 text-white hover:bg-accent-dark">
+      Create an account
+    </a>
+    <a routerLink="/login" class="rounded-lg border border-emerald-950/15 px-5 py-3 hover:bg-canvas">
+      Sign in
+    </a>
+  </div>
+  <p role="status" class="mt-10 flex items-center gap-2 text-sm text-slate-600">
+    <span aria-hidden="true" class="size-2 rounded-full bg-slate-400"
+          [class.bg-emerald-600]="backendStatus() === 'UP'"></span>
+    Backend status: {{ backendStatus() }}
+  </p>
+</section>

@@ -1,5 +1,20 @@
-<main>
-  <h1>Hello, {{ title() }}</h1>
-  <p role="status">Backend status: {{ backendStatus() }}</p>
+<header class="border-b border-emerald-950/10 bg-white">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-4 sm:px-8">
+    <a routerLink="/" class="flex items-center gap-2.5 font-semibold tracking-tight">
+      <span aria-hidden="true" class="grid size-8 place-items-center rounded-lg bg-accent text-white">S</span>
+      Starter
+    </a>
+    <nav aria-label="Account" class="flex items-center gap-2 text-sm font-medium sm:gap-6">
+      <a routerLink="/account" routerLinkActive="underline" ariaCurrentWhenActive="page"
+         class="underline-offset-4 hover:underline">Account</a>
+      <a routerLink="/login" routerLinkActive="underline" ariaCurrentWhenActive="page"
+         class="underline-offset-4 hover:underline">Sign in</a>
+      <a routerLink="/register" routerLinkActive="ring-2 ring-offset-2 ring-accent" ariaCurrentWhenActive="page"
+         class="rounded-lg bg-accent px-3 py-2 text-white hover:bg-accent-dark sm:px-4">Register</a>
+    </nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl px-5 sm:px-8">
   <router-outlet />
 </main>
