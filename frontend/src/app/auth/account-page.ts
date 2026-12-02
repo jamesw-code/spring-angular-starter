@@ -3,10 +3,13 @@ import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { catchError, EMPTY, firstValueFrom } from 'rxjs';
+import { Notes } from '../dashboard/notes';
+import { Admin } from '../dashboard/admin';
 import { Session } from './session';
 
 @Component({
   selector: 'app-account-page',
+  imports: [Notes, Admin],
   templateUrl: './account-page.html',
 })
 export class AccountPage {

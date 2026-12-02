@@ -44,8 +44,10 @@ it('signs in and displays the current account', async () => {
   expect(login.request.body.get('email')).toBe('dev@example.test');
   login.flush(null, { status: 204, statusText: 'No Content' });
 
-  await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/account'));
+  await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard'));
   http.expectOne({ method: 'GET', url: '/api/me' }).flush({ email: 'dev@example.test', roles: ['USER'] });
+  await harness.fixture.whenStable();
+  http.expectOne('/api/notes').flush([]);
   await harness.fixture.whenStable();
   expect(harness.routeNativeElement?.textContent).toContain('Signed in as dev@example.test');
 });
@@ -69,4 +71,20 @@ it('registers an account and returns to sign-in', async () => {
   await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
   await harness.fixture.whenStable();
   expect(harness.routeNativeElement?.textContent).toContain('Account created');
+});
+
+it.each([
+  { roles: ['USER'], admin: false },
+  { roles: ['ADMIN', 'USER'], admin: true },
+])('shows the admin module only with ADMIN ($roles)', async ({ roles, admin }) => {
+  const harness = await RouterTestingHarness.create('/dashboard');
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/me').flush({ email: 'member@example.test', roles });
+  await harness.fixture.whenStable();
+  http.expectOne('/api/notes').flush([]);
+  if (admin) {
+    http.expectOne('/api/admin/summary').flush({ registeredUsers: 3 });
+  }
+  await harness.fixture.whenStable();
+  expect(harness.routeNativeElement?.textContent?.includes('Administration')).toBe(admin);
 });

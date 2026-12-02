@@ -5,7 +5,8 @@ import { Home } from './home/home';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Starter' },
-  { path: 'account', component: AccountPage, title: 'Account | Starter' },
+  { path: 'account', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: 'dashboard', component: AccountPage, title: 'Dashboard | Starter' },
   { path: 'login', component: AuthPage, title: 'Sign in | Starter' },
   { path: 'register', component: AuthPage, title: 'Register | Starter', data: { registration: true } },
 ];

@@ -26,6 +26,6 @@ public class UserService {
     public UserDetails loadUserByUsername(String email) {
         AppUser user = users.findByEmail(normalize(email))
                 .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
-        return User.withUsername(user.email()).password(user.passwordHash()).roles(user.role().name()).build();
+        return User.withUsername(user.email()).password(user.passwordHash()).roles(user.role() == Role.ADMIN ? new String[]{"ADMIN", "USER"} : new String[]{"USER"}).build();
     }
 }

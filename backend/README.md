@@ -55,8 +55,21 @@ Registered accounts and accounts created before the roles migration have the
 assigns `USER`. The authenticated `/api/me` response includes roles, and
 `/api/admin/**` requires `ADMIN`.
 
-The development profile provides an in-memory admin with email
+The development profile creates a persisted admin with email
 `admin@example.com` and password `change-me-local`. It has both `ADMIN` and
 `USER`. Override its credentials with `APP_AUTH_DEV_EMAIL` and
-`APP_AUTH_DEV_PASSWORD`. This account is excluded whenever production is active.
+`APP_AUTH_DEV_PASSWORD`. Seeding runs only when development is active and production is inactive.
+The account is inserted once. Later starts ensure its ADMIN role while preserving
+its existing password. Environment password changes affect newly created accounts.
+A persisted account remains available to any profile using the same database.
 Persisted accounts continue to work in development.
+
+## Dashboard modules
+
+Sign-in opens `/dashboard`. Notes supports listing and creating personal notes
+through `GET /api/notes` and `POST /api/notes`. The server assigns ownership from
+the authenticated session, including for the development admin. Titles are
+required and limited to 120 characters; content is limited to 4000 characters.
+
+Admins also see an Administration module with a count of registered database
+accounts, supplied by `GET /api/admin/summary`. This count includes the persisted development admin. Spring Security restricts this endpoint to `ADMIN`.

@@ -44,7 +44,6 @@ class SecurityConfig {
     }
 
     @Bean
-    @org.springframework.context.annotation.Profile("!development | production")
     org.springframework.security.core.userdetails.UserDetailsService persistentUsers(
             starter.app.user.UserService users) {
         return users::loadUserByUsername;

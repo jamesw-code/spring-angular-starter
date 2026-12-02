@@ -33,7 +33,7 @@ export class AuthPage {
         return;
       }
       await firstValueFrom(this.session.signIn(email, password.value));
-      await this.router.navigateByUrl('/account');
+      await this.router.navigateByUrl('/dashboard');
     } catch (error) {
       if (this.registration()) {
         this.error.set(error instanceof HttpErrorResponse && error.status === 409
